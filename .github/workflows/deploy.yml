@@ -1,0 +1,31 @@
+name: Deploy Bot
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy-fly:
+    name: Deploy to Fly.io
+    runs-on: ubuntu-latest
+    if: secrets.FLY_API_TOKEN != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  deploy-koyeb:
+    name: Deploy to Koyeb
+    runs-on: ubuntu-latest
+    if: secrets.KOYEB_TOKEN != ''
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Koyeb
+        uses: koyeb-community/github-action@v1
+        with:
+          api_token: ${{ secrets.KOYEB_TOKEN }}
+          app_name: "telegram-bot"
+          service_name: "bot"
+          service_port: 8080
